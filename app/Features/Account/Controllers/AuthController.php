@@ -341,7 +341,6 @@ class AuthController
             );
         }
 
-
         // refresh iuser instance
         $user->refresh();
 
