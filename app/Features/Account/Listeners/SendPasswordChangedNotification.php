@@ -16,8 +16,6 @@ use Illuminate\Queue\InteractsWithQueue;
  */
 final class SendPasswordChangedNotification implements ShouldQueue
 {
-    use InteractsWithQueue;
-
     /**
      * Handle the event.
      *
