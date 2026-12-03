@@ -184,41 +184,52 @@ class AuthController
      * @return JsonResponse
      */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
-{
-    $credentials = $request->validated();
-    $user = null;
+    {
+        // get client reset password (validated) credeentials from request
+        $credentials = $request->validated();
 
-    $result = Password::reset(
-        $credentials,
-        function (User $resetUser, string $password) use (&$user, $request): void {
-            $resetUser->forceFill([
-                'password' => Hash::make($password),
-            ])->save();
+        // define null user to assign value later
+        $user = null;
 
-            $resetUser->tokens()->delete();
+        // result of password reset operation
+        $result = Password::reset(
+            $credentials,
+            // closure
+            function (User $resetUser, string $password) use (&$user, $request): void {
+                // replace user's password
+                $resetUser->forceFill([
+                    'password' => Hash::make($password),
+                ])->save();
 
-            PasswordChanged::dispatch(
-                $resetUser,
-                $request->ip(),
-                $request->userAgent(),
-                now()->toIso8601String(),
-            );
+                // Invalidate tokens created before the password reset.
+                $resetUser->tokens()->delete();
 
-            $user = $resetUser->refresh();
+                // Trigger user password change event
+                PasswordChanged::dispatch(
+                    $resetUser,
+                    $request->ip(),
+                    $request->userAgent(),
+                    now()->toIso8601String(),
+                );
+
+                // assign updated user to user var
+                $user = $resetUser->refresh();
+            }
+        );
+
+        // return unprocessable error if process failed
+        if ($result !== Password::PasswordReset) {
+            return response()->json([
+                'message' => 'The credentials are not valid.',
+            ], 422);
         }
-    );
 
-    if ($result !== Password::PasswordReset) {
+        // return successful message along the user info
         return response()->json([
-            'message' => 'The credentials are not valid.',
-        ], 422);
+            'message' => __($result),
+            'user' => new UserResource($user),
+        ]);
     }
-
-    return response()->json([
-        'message' => __($result),
-        'user' => new UserResource($user),
-    ]);
-}
 
 
     /**
