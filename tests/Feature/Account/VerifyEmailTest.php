@@ -1,19 +1,21 @@
 <?php
 
+use App\Features\Account\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
+
 use function Pest\Laravel\getJson;
-use App\Features\Account\Models\User;
 
 uses(RefreshDatabase::class);
 
-function verifyUrl(User $user, int $id = null, string $email = null): string {
+function verifyUrl(User $user, ?int $id = null, ?string $email = null): string
+{
     return URL::temporarySignedRoute(
         'accounts.auth.verification.verify',
         now()->addMinutes(),
         [
             'id' => $id ? $id : $user->id,
-            'hash' => $email ? sha1($email) : sha1($user->getEmailForVerification())
+            'hash' => $email ? sha1($email) : sha1($user->getEmailForVerification()),
         ]
     );
 }
@@ -30,7 +32,7 @@ describe('VerifyEmail', function () {
             getJson(verifyUrl($this->user))->
                 assertOk()->
                 assertJson([
-                    'message' => 'Email verified successfully.'
+                    'message' => 'Email verified successfully.',
                 ]);
 
             expect(
@@ -46,7 +48,7 @@ describe('VerifyEmail', function () {
             getJson(verifyUrl($this->user, email: 'userX@example.com'))->
                 assertForbidden()->
                 assertJson([
-                    'message' => 'The verification link is invalid.'
+                    'message' => 'The verification link is invalid.',
                 ]);
 
             expect(
@@ -57,13 +59,13 @@ describe('VerifyEmail', function () {
 
         it('returns OK when the the email is already verified.', function () {
             $this->user->forceFill([
-                'email_verified_at' => now()
+                'email_verified_at' => now(),
             ])->save();
 
             getJson(verifyUrl($this->user))->
                 assertConflict()->
                 assertJson([
-                    'message' => 'The email has already been verified.'
+                    'message' => 'The email has already been verified.',
                 ]);
         });
 
@@ -73,12 +75,12 @@ describe('VerifyEmail', function () {
         });
 
         it('rejects a request via forbidden error when URL signature is invalid.', function () {
-            $invalidUrl = verifyUrl($this->user) . '&tampered=true';
-        
+            $invalidUrl = verifyUrl($this->user).'&tampered=true';
+
             getJson($invalidUrl)->
                 assertForbidden()->
                 assertJson([
-                    'message' => 'The verification link is invalid or has expired.'
+                    'message' => 'The verification link is invalid or has expired.',
                 ]);
         });
     });

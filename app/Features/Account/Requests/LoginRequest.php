@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * LoginRequest
- * 
+ *
  * Performs login form request tasks
  */
 class LoginRequest extends FormRequest
@@ -23,7 +23,7 @@ class LoginRequest extends FormRequest
     public function prepareForValidation(): void
     {
         $this->merge([
-            'email' => strtolower(trim($this->input('email')))
+            'email' => strtolower(trim($this->input('email'))),
         ]);
     }
 
@@ -39,13 +39,13 @@ class LoginRequest extends FormRequest
                 'required',
                 'string',
                 'email',
-                'max:255'
+                'max:255',
             ],
             'password' => [
                 'required',
                 'string',
-                'min:8'
-            ]
+                'min:8',
+            ],
         ];
     }
 }

@@ -3,18 +3,21 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Enums\ArticleStatus;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function storeArticlePayload(array $overrides = []) : array {
+function storeArticlePayload(array $overrides = []): array
+{
     return array_merge([
-        "title" => "string",
-        "slug" => "string",
-        "body" => "string"
+        'title' => 'string',
+        'slug' => 'string',
+        'body' => 'string',
     ], $overrides);
 }
-function storeArticleUrl(): string {
+function storeArticleUrl(): string
+{
     return route('articles.store');
 }
 
@@ -27,10 +30,10 @@ beforeEach(function () {
 describe('Store', function () {
 
     describe('Success', function () {
-    
+
         it('Stores new article successfully.', function () {
             $payload = storeArticlePayload();
-        
+
             $response = postJson(
                 storeArticleUrl(),
                 storeArticlePayload(),
@@ -54,13 +57,13 @@ describe('Store', function () {
                         'slug' => $payload['slug'],
                     ],
                 ]);
-            
+
             $this->assertDatabaseHas('articles', [
                 'user_id' => $this->user->id,
                 'title' => $payload['title'],
                 'slug' => $payload['slug'],
                 'body' => $payload['body'],
-                'status' => ArticleStatus::Draft
+                'status' => ArticleStatus::Draft,
             ]);
         });
     });
@@ -68,12 +71,12 @@ describe('Store', function () {
     describe('Authentication Failure', function () {
 
         it('rejects an invalid token.', function () {
-            $response = postJson(storeArticleUrl(), [], generateAuthHeader($this->token . 'X'));
+            $response = postJson(storeArticleUrl(), [], generateAuthHeader($this->token.'X'));
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -83,7 +86,7 @@ describe('Store', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -94,7 +97,7 @@ describe('Store', function () {
             $response = postJson(
                 storeArticleUrl(),
                 storeArticlePayload([
-                    'title' => str_repeat('string', 70)
+                    'title' => str_repeat('string', 70),
                 ]),
                 generateAuthHeader($this->token)
             );

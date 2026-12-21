@@ -1,20 +1,23 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\patchJson;
 use App\Features\Account\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\patchJson;
 
 uses(RefreshDatabase::class);
 
-function updateProfilePayload(array $overrides = []): array {
+function updateProfilePayload(array $overrides = []): array
+{
     return array_merge([
-        "username" => "NEWstring",
-        "full_name" => "NEWstring",
-        "bio" => "NEWstring",
-        "avatar" => "NEWstring"
+        'username' => 'NEWstring',
+        'full_name' => 'NEWstring',
+        'bio' => 'NEWstring',
+        'avatar' => 'NEWstring',
     ], $overrides);
 }
-function updateProfileUrl(): string {
+function updateProfileUrl(): string
+{
     return route('accounts.profile.update');
 }
 
@@ -40,17 +43,17 @@ describe('UpdateProfile', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "message",
-                    "profile" => [
-                        "id",
-                        "username",
-                        "full_name",
-                        "bio",
-                        "avatar",
-                        "created_at",
-                        "updated_at",
-                        "deleted_at",
-                    ]
+                    'message',
+                    'profile' => [
+                        'id',
+                        'username',
+                        'full_name',
+                        'bio',
+                        'avatar',
+                        'created_at',
+                        'updated_at',
+                        'deleted_at',
+                    ],
                 ])->
                 assertJson([
                     'message' => 'Profile updated successfully.',
@@ -61,14 +64,14 @@ describe('UpdateProfile', function () {
                         'avatar' => 'NEWstring',
                     ],
                 ]);
-                
-                $this->assertDatabaseHas('users', [
-                    'id' => $this->user->id,
-                    'username' => strtolower('NEWstring'),
-                    'full_name' => 'NEWstring',
-                    'bio' => 'NEWstring',
-                    'avatar' => 'NEWstring',
-                ]);
+
+            $this->assertDatabaseHas('users', [
+                'id' => $this->user->id,
+                'username' => strtolower('NEWstring'),
+                'full_name' => 'NEWstring',
+                'bio' => 'NEWstring',
+                'avatar' => 'NEWstring',
+            ]);
         });
     });
 
@@ -78,13 +81,13 @@ describe('UpdateProfile', function () {
             $response = patchJson(
                 updateProfileUrl(),
                 updateProfilePayload(),
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -97,7 +100,7 @@ describe('UpdateProfile', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -108,7 +111,7 @@ describe('UpdateProfile', function () {
             $response = patchJson(
                 updateProfileUrl(),
                 updateProfilePayload([
-                    'username' => str_repeat('string', 50)
+                    'username' => str_repeat('string', 50),
                 ]),
                 generateAuthHeader($this->token)
             );
@@ -122,7 +125,7 @@ describe('UpdateProfile', function () {
             $response = patchJson(
                 updateProfileUrl(),
                 updateProfilePayload([
-                    'full_name' => str_repeat('string', 50)
+                    'full_name' => str_repeat('string', 50),
                 ]),
                 generateAuthHeader($this->token)
             );

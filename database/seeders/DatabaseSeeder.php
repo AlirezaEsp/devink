@@ -2,9 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Database\Seeder;
-use App\Features\Account\Models\User;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             'username' => 'string',
             'full_name' => 'string',
             'bio' => 'string',
-            'avatar' => 'string'
+            'avatar' => 'string',
         ]);
 
         // generate mock users
@@ -54,10 +54,10 @@ class DatabaseSeeder extends Seeder
         $this->call([
             TagSeeder::class,
         ]);
-      
+
         // generate few categories
         $this->call(
-          CategorySeeder::class
+            CategorySeeder::class
         );
     }
 }

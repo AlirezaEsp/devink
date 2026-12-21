@@ -15,12 +15,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['title', 'slug', 'body','category_id'])]
+#[Fillable(['title', 'slug', 'body', 'category_id'])]
 class Article extends Model
 {
-    use SoftDeletes, HasFactory;
+    use HasFactory, SoftDeletes;
 
-    protected function casts(): array {
+    protected function casts(): array
+    {
         return [
             'status' => ArticleStatus::class,
             'published_at' => 'datetime',
@@ -30,20 +31,22 @@ class Article extends Model
         ];
     }
 
-    public function user(): BelongsTo {
+    public function user(): BelongsTo
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function reactions(): HasMany {
+    public function reactions(): HasMany
+    {
         return $this->hasMany(Reaction::class);
     }
 
-    public function tags():BelongsToMany
+    public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);
     }
-  
-    public function category():BelongsTo
+
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }

@@ -12,8 +12,8 @@ class Category extends Model
 {
     use HasFactory;
 
-    public function articles():HasMany
+    public function articles(): HasMany
     {
-       return $this->hasMany(Article::class);
+        return $this->hasMany(Article::class);
     }
 }

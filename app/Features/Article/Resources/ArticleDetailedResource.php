@@ -8,9 +8,9 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * ArticleDetailedResource
- * 
+ *
  * Article model serialization
- * 
+ *
  * @mixin Article
  */
 class ArticleDetailedResource extends JsonResource
@@ -36,7 +36,7 @@ class ArticleDetailedResource extends JsonResource
             'is_reacted' => (bool) ($this->is_reacted ?? false),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
-            'published_at' => $this->published_at
+            'published_at' => $this->published_at,
         ];
     }
 }

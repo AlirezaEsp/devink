@@ -3,12 +3,11 @@
 namespace Database\Seeders;
 
 use App\Features\Category\Models\Category;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
-public function run(): void
+    public function run(): void
     {
         // curated reference data for the platform
         $categories = [

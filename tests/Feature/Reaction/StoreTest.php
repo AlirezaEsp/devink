@@ -3,11 +3,13 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function storeReactionUrl(int $articleId): string {
+function storeReactionUrl(int $articleId): string
+{
     return route('articles.like', ['id' => $articleId]);
 }
 
@@ -22,7 +24,7 @@ beforeEach(function () {
 describe('Store', function () {
 
     describe('Success', function () {
-    
+
         it('stores new reaction for an article successfully.', function () {
             $response = postJson(
                 storeReactionUrl($this->article->id),
@@ -35,10 +37,10 @@ describe('Store', function () {
                 ->assertJson([
                     'message' => 'Reaction added successfully.',
                 ]);
-            
+
             $this->assertDatabaseHas('reactions', [
                 'user_id' => $this->user->id,
-                'article_id' => $this->article->id
+                'article_id' => $this->article->id,
             ]);
         });
 
@@ -67,13 +69,13 @@ describe('Store', function () {
             $response = postJson(
                 storeReactionUrl($this->article->id),
                 [],
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -83,7 +85,7 @@ describe('Store', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -108,9 +110,9 @@ describe('Store', function () {
             $response->
                 assertConflict()->
                 assertJson([
-                    'message' => 'Reaction already exists.'
+                    'message' => 'Reaction already exists.',
                 ]);
-            
+
             $this->assertDatabaseCount('reactions', 1);
         });
     });

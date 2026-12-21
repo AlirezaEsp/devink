@@ -1,10 +1,10 @@
 <?php
 
-
-use App\Features\Article\Controllers\ArticleController;
 use App\Features\Account\Controllers\AuthController;
 use App\Features\Account\Controllers\ProfileController;
+use App\Features\Article\Controllers\ArticleController;
 use App\Features\Category\Controllers\CategoryController;
+use App\Features\Follow\Controllers\FollowController;
 use App\Features\Reaction\Controllers\ReactionController;
 use App\Features\Tag\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
@@ -20,7 +20,7 @@ Route::prefix('v1')->group(function () {
             Route::post('login', [AuthController::class, 'login'])->name('login');
             Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot-password');
             Route::post('reset-password', [AuthController::class, 'resetPassword'])->name('reset-password');
-    
+
             // with auth
             Route::middleware('auth:sanctum')->group(function () {
                 Route::post('resend', [AuthController::class, 'resend'])->middleware('throttle:6,1')->name('verification.resend');
@@ -44,7 +44,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Article routes
-    Route::prefix("articles")->name('articles.')->group(function () {
+    Route::prefix('articles')->name('articles.')->group(function () {
         // with auth
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('', [ArticleController::class, 'store'])->name('store');
@@ -61,7 +61,7 @@ Route::prefix('v1')->group(function () {
     });
 
     // Reaction routes
-    Route::prefix("articles")->name('articles.')->group(function () {
+    Route::prefix('articles')->name('articles.')->group(function () {
         // with auth
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('{id}/reaction', [ReactionController::class, 'store'])->name('like');
@@ -70,11 +70,20 @@ Route::prefix('v1')->group(function () {
     });
 
     // Category routes
-    Route::prefix("categories")->name('categories.')->group(function () {
-            Route::get('', [CategoryController::class, 'showCategories'])->name('show.categories');
+    Route::prefix('categories')->name('categories.')->group(function () {
+        Route::get('', [CategoryController::class, 'showCategories'])->name('show.categories');
     });
-  
+
     // Tag routes
     Route::prefix('tags')->name('tags.')->group(function () {
         Route::get('', [TagController::class, 'showTags'])->name('show.tags');
+    });
+
+    // Follow routes
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('users/{user}/follow', [FollowController::class, 'follow'])->name('follow');
+        Route::delete('users/{user}/follow', [FollowController::class, 'unfollow'])->name('unfollow');
+        Route::get('users/{user}/following', [FollowController::class, 'showFollowings'])->name('show.following');
+        Route::get('users/{user}/followers', [FollowController::class, 'showFollowers'])->name('show.followers');
+    });
 });

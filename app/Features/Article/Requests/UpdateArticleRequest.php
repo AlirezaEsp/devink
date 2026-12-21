@@ -30,12 +30,12 @@ class UpdateArticleRequest extends FormRequest
             'title' => [
                 'sometimes',
                 'string',
-                'max:255'
+                'max:255',
             ],
             'slug' => [
                 'sometimes',
                 'string',
-                Rule::unique('articles', 'slug')->ignore($articleId)
+                Rule::unique('articles', 'slug')->ignore($articleId),
             ],
             'body' => [
                 'sometimes',
@@ -44,18 +44,18 @@ class UpdateArticleRequest extends FormRequest
             'tags' => [
                 'sometimes',
                 'array',
-                'max:5'
+                'max:5',
             ],
             'tags.*' => [
                 'integer',
                 'distinct',
-                'exists:tags,id'
+                'exists:tags,id',
             ],
             'category_id' => [
                 'sometimes',
                 'integer',
-                Rule::exists(Category::class, 'id')
-            ]
+                Rule::exists(Category::class, 'id'),
+            ],
         ];
     }
 }

@@ -4,11 +4,13 @@ use App\Features\Account\Models\User;
 use App\Features\Article\Enums\ArticleStatus;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function unpublishArticleUrl(int $articleId): string {
+function unpublishArticleUrl(int $articleId): string
+{
     return route('articles.unpublish', ['id' => $articleId]);
 }
 
@@ -26,7 +28,7 @@ beforeEach(function () {
 describe('Unpublish', function () {
 
     describe('Success', function () {
-    
+
         it('Unpublishes an article successfully.', function () {
             $response = postJson(
                 unpublishArticleUrl($this->article->id),
@@ -47,7 +49,7 @@ describe('Unpublish', function () {
                 ->assertJson([
                     'message' => 'Article unpublished successfully. now it is a draft.',
                 ]);
-            
+
             $this->assertDatabaseHas('articles', [
                 'id' => $this->article->id,
                 'status' => ArticleStatus::Draft,
@@ -63,13 +65,13 @@ describe('Unpublish', function () {
             $response = postJson(
                 unpublishArticleUrl($this->article->id),
                 [],
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -79,7 +81,7 @@ describe('Unpublish', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -88,7 +90,7 @@ describe('Unpublish', function () {
 
         it('rejects unpublishing a draft article.', function () {
             $this->article->forceFill([
-                'status' => ArticleStatus::Draft
+                'status' => ArticleStatus::Draft,
             ])->save();
 
             $response = postJson(

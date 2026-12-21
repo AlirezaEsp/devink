@@ -26,17 +26,17 @@ class StoreArticleRequest extends FormRequest
             'title' => [
                 'required',
                 'string',
-                'max:255'
+                'max:255',
             ],
             'slug' => [
                 'required',
                 'string',
-                'unique:articles,slug'
+                'unique:articles,slug',
             ],
             'category_id' => [
                 'required',
                 'integer',
-                'exists:categories,id'
+                'exists:categories,id',
             ],
             'body' => [
                 'required',
@@ -45,12 +45,12 @@ class StoreArticleRequest extends FormRequest
             'tags' => [
                 'sometimes',
                 'array',
-                'max:5'
+                'max:5',
             ],
             'tags.*' => [
                 'integer',
                 'distinct',
-                'exists:tags,id'
+                'exists:tags,id',
             ],
         ];
     }

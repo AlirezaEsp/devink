@@ -1,12 +1,14 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\getJson;
 use App\Features\Account\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\getJson;
 
 uses(RefreshDatabase::class);
 
-function showAuthUrl(): string {
+function showAuthUrl(): string
+{
     return route('accounts.auth.show');
 }
 
@@ -26,13 +28,13 @@ describe('ShowAuth', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "id",
-                    "email",
-                    "email_verified_at",
-                    "last_login_at",
-                    "created_at",
-                    "updated_at",
-                    "deleted_at",
+                    'id',
+                    'email',
+                    'email_verified_at',
+                    'last_login_at',
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
                 ])->
                 assertJson([
                     'id' => $this->user->id,
@@ -44,12 +46,12 @@ describe('ShowAuth', function () {
     describe('Authentication Failure', function () {
 
         it('rejects an invalid token.', function () {
-            $response = getJson(showAuthUrl(), generateAuthHeader($this->token . 'X'));
+            $response = getJson(showAuthUrl(), generateAuthHeader($this->token.'X'));
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -59,7 +61,7 @@ describe('ShowAuth', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
