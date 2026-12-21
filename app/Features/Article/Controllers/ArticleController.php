@@ -14,15 +14,12 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ArticleController
-{    
+{
     /**
      * Store
-     *
-     * @param StoreArticleRequest $request 
-     *
-     * @return JsonResponse
      */
-    public function store(StoreArticleRequest $request): JsonResponse {
+    public function store(StoreArticleRequest $request): JsonResponse
+    {
         // get new article data
         $articleData = $request->validated();
 
@@ -39,15 +36,12 @@ class ArticleController
             'article' => new ArticleResource($newArticle),
         ], 201);
     }
-    
+
     /**
      * ShowMine
-     *
-     * @param Request $request 
-     *
-     * @return AnonymousResourceCollection
      */
-    public function showMine(Request $request): AnonymousResourceCollection {
+    public function showMine(Request $request): AnonymousResourceCollection
+    {
         // get authenticated user articles from db
         $articles = Article::query()
             ->with('category')
@@ -61,13 +55,9 @@ class ArticleController
 
     /**
      * Preview
-     *
-     * @param Request $request 
-     * @param int $id 
-     *
-     * @return ArticleDetailedResource
      */
-    public function preview(Request $request, int $id): ArticleDetailedResource {
+    public function preview(Request $request, int $id): ArticleDetailedResource
+    {
         // get authenticated user id from request
         $userId = $request->user()->id;
 
@@ -76,26 +66,21 @@ class ArticleController
             ->with('category')
             ->withCount('reactions')
             ->withExists([
-                'reactions as is_reacted' => fn ($query) =>
-                    $query->where('user_id', $userId),
+                'reactions as is_reacted' => fn ($query) => $query->where('user_id', $userId),
             ])
             ->where('user_id', $userId)
             ->where('id', $id)
             ->firstOrFail();
-        
+
         // return founded article resource
         return new ArticleDetailedResource($article);
     }
 
     /**
      * Update
-     *
-     * @param UpdateArticleRequest $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function update(UpdateArticleRequest $request, int $id): JsonResponse {
+    public function update(UpdateArticleRequest $request, int $id): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -117,22 +102,19 @@ class ArticleController
         // update article
         $article->update($updateData);
         $article->load('category');
+
         // return successful message with updated article resource
         return response()->json([
             'message' => 'Article updated successfully.',
-            'article' => new ArticleResource($article)
+            'article' => new ArticleResource($article),
         ]);
     }
 
     /**
      * Delete
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function destroy(Request $request, int $id): JsonResponse {
+    public function destroy(Request $request, int $id): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -147,19 +129,15 @@ class ArticleController
 
         // return successful message
         return response()->json([
-            'message' => 'Article deleted successfully.'
+            'message' => 'Article deleted successfully.',
         ]);
     }
 
     /**
      * Publish
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function publish(Request $request, int $id): JsonResponse {
+    public function publish(Request $request, int $id): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -169,36 +147,32 @@ class ArticleController
             ->where('user_id', $user->id)
             ->where('id', $id)
             ->firstOrFail();
-        
+
         // prevent from publishing an already published article
         if ($article->status === ArticleStatus::Published) {
             return response()->json([
-                'message' => 'Article has already been published.'
+                'message' => 'Article has already been published.',
             ], 409);
         }
-        
+
         // update status and published fields in article
         $article->forceFill([
-        'status' => ArticleStatus::Published,
-        'published_at' => now()
+            'status' => ArticleStatus::Published,
+            'published_at' => now(),
         ])->save();
 
         // return successful message with article resource
         return response()->json([
             'message' => 'Article published successfully.',
-            'article' => new ArticleResource($article)
+            'article' => new ArticleResource($article),
         ]);
     }
 
-        /**
+    /**
      * Unpublish
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function unpublish(Request $request, int $id): JsonResponse {
+    public function unpublish(Request $request, int $id): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -208,57 +182,52 @@ class ArticleController
             ->where('user_id', $user->id)
             ->where('id', $id)
             ->firstOrFail();
-        
+
         // prevent from unpublishing an already drafted article
         if ($article->status === ArticleStatus::Draft) {
             return response()->json([
-                'message' => 'Article is already a draft.'
+                'message' => 'Article is already a draft.',
             ], 409);
         }
-        
+
         // update status and published_at fields in article
         $article->forceFill([
-        'status' => ArticleStatus::Draft,
-        'published_at' => null
+            'status' => ArticleStatus::Draft,
+            'published_at' => null,
         ])->save();
 
         // return successful message with article resource
         return response()->json([
             'message' => 'Article unpublished successfully. now it is a draft.',
-            'article' => new ArticleResource($article)
+            'article' => new ArticleResource($article),
         ]);
     }
 
     /**
      * Show
-     *
-     * @param string $username
-     * @param string $slug
-     *
-     * @return ArticleDetailedResource
      */
-    public function show(string $username, string $slug): ArticleDetailedResource {
+    public function show(string $username, string $slug): ArticleDetailedResource
+    {
         // find author
         $author = User::query()
             ->where('username', $username)
             ->firstOrFail();
-        
+
         // get authenticated user id (nullable)
         $userId = auth()->id();
-        
+
         // fetch article from db
         $article = Article::query()
             ->with('category')
             ->withCount('reactions')
             ->withExists([
-                'reactions as is_reacted' => fn ($query) =>
-                    $query->where('user_id', $userId),
+                'reactions as is_reacted' => fn ($query) => $query->where('user_id', $userId),
             ])
             ->where('user_id', $author->id)
             ->where('slug', $slug)
             ->where('status', ArticleStatus::Published)
             ->firstOrFail();
-        
+
         // return founded article resource
         return new ArticleDetailedResource($article);
     }

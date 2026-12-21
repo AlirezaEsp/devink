@@ -30,19 +30,20 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'password' => static::$password ??= Hash::make('stringst'),
             'username' => fake()->unique()->userName(),
-            'full_name' => fake()->firstName() . ' ' . fake()->lastName(),
+            'full_name' => fake()->firstName().' '.fake()->lastName(),
             'bio' => fake()->paragraph(2),
             'avatar' => fake()->filePath(),
         ];
     }
 
     // Returns and creates testing user with default info
-    public function defaultTestingUser(): static {
+    public function defaultTestingUser(): static
+    {
         return $this->state(fn (array $attributes) => [
-            "email" => "user@example.com",
-            "password" => "stringst",
-            "username" => "string",
-            "full_name" => "string",
+            'email' => 'user@example.com',
+            'password' => 'stringst',
+            'username' => 'string',
+            'full_name' => 'string',
             'bio' => null,
             'avatar' => null,
         ]);
@@ -64,7 +65,7 @@ class UserFactory extends Factory
     public function deleted(): static
     {
         return $this->state(fn (array $attributes) => [
-            'deleted_at' => now()
+            'deleted_at' => now(),
         ]);
     }
 }

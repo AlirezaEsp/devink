@@ -1,18 +1,21 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\postJson;
 use App\Features\Account\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function loginPayload(array $overrides = []) : array {
+function loginPayload(array $overrides = []): array
+{
     return array_merge([
-        "email" => "user@example.com",
-        "password" => "stringst",
+        'email' => 'user@example.com',
+        'password' => 'stringst',
     ], $overrides);
 }
-function loginUrl(): string {
+function loginUrl(): string
+{
     return route('accounts.auth.login');
 }
 
@@ -34,20 +37,20 @@ describe('Login', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "message",
-                    "user" => [
-                        "id",
-                        "email",
+                    'message',
+                    'user' => [
+                        'id',
+                        'email',
                     ],
-                    "token"
+                    'token',
                 ])->
                 assertJson([
-                    'message' => 'User logged in successfully.'
+                    'message' => 'User logged in successfully.',
                 ]);
 
             $this->
                 assertDatabaseHas('personal_access_tokens', [
-                    'tokenable_id' => $response->json('user.id')
+                    'tokenable_id' => $response->json('user.id'),
                 ]);
 
             $this->user->refresh();
@@ -60,17 +63,17 @@ describe('Login', function () {
 
         it('rejects an invalid email.', function () {
             $response = postJson(loginUrl(), loginPayload([
-                'email' => 'userexamplecom'
+                'email' => 'userexamplecom',
             ]));
 
             $response->
                 assertUnprocessable()->
-                assertJsonValidationErrors(["email"]);
+                assertJsonValidationErrors(['email']);
         });
 
         it('rejects an email longer than 255 chars.', function () {
             $response = postJson(loginUrl(), loginPayload([
-                'email' => str_repeat('user', 70) . '@example.com'
+                'email' => str_repeat('user', 70).'@example.com',
             ]));
 
             $response->
@@ -96,7 +99,7 @@ describe('Login', function () {
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'The provided credentials are not valid.'
+                    'message' => 'The provided credentials are not valid.',
                 ]);
         });
 
@@ -108,7 +111,7 @@ describe('Login', function () {
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'The provided credentials are not valid.'
+                    'message' => 'The provided credentials are not valid.',
                 ]);
         });
     });

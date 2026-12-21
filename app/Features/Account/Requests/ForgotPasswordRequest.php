@@ -18,7 +18,7 @@ class ForgotPasswordRequest extends FormRequest
     public function prepareForValidation(): void
     {
         $this->merge([
-            'email' => strtolower(trim($this->input('email')))
+            'email' => strtolower(trim($this->input('email'))),
         ]);
     }
 
@@ -34,8 +34,8 @@ class ForgotPasswordRequest extends FormRequest
                 'required',
                 'string',
                 'email',
-                'max:255'
-            ]
+                'max:255',
+            ],
         ];
     }
 }

@@ -1,22 +1,25 @@
 <?php
 
+use App\Features\Account\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
+
 use function Pest\Laravel\patchJson;
-use App\Features\Account\Models\User;
 
 uses(RefreshDatabase::class);
 
-function updateAuthPayload(array $overrides = []) : array {
+function updateAuthPayload(array $overrides = []): array
+{
     return array_merge([
-        "email" => "NEWuser@example.com",
-        "password" => "NEWstringst",
-        "password_confirmation" => "NEWstringst"
+        'email' => 'NEWuser@example.com',
+        'password' => 'NEWstringst',
+        'password_confirmation' => 'NEWstringst',
     ], $overrides);
 }
-function updateAuthUrl(): string {
+function updateAuthUrl(): string
+{
     return route('accounts.auth.update');
 }
 
@@ -44,27 +47,27 @@ describe('UpdateAuth', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "message",
-                    "user" => [
-                        "id",
-                        "email",
-                        "email_verified_at",
-                        "last_login_at",
-                        "created_at",
-                        "updated_at",
-                        "deleted_at",
+                    'message',
+                    'user' => [
+                        'id',
+                        'email',
+                        'email_verified_at',
+                        'last_login_at',
+                        'created_at',
+                        'updated_at',
+                        'deleted_at',
                     ],
-                    "email_verification_required",
-                    "relogin_required"
+                    'email_verification_required',
+                    'relogin_required',
                 ])->
                 assertJson([
                     'message' => 'User information updated successfully.',
-                    "email_verification_required" => true,
-                    "relogin_required" => true
+                    'email_verification_required' => true,
+                    'relogin_required' => true,
                 ]);
 
             $this->user->refresh();
-            
+
             // check for new email
             $this->
                 assertDatabaseHas('users', [
@@ -73,15 +76,15 @@ describe('UpdateAuth', function () {
                 ]);
 
             // check for unvirification new email
-                expect($this->user->email_verified_at)->toBeNull();
-            
+            expect($this->user->email_verified_at)->toBeNull();
+
             // check for new password
             expect(
                 Hash::check(updateAuthPayload()['password'], $this->user->password)
             )->toBeTrue();
 
             $this->assertDatabaseMissing('personal_access_tokens', [
-                'tokenable_id' => $this->user->id
+                'tokenable_id' => $this->user->id,
             ]);
 
             Notification::assertSentTo(
@@ -97,21 +100,21 @@ describe('UpdateAuth', function () {
             $response = patchJson(
                 updateAuthUrl(),
                 updateAuthPayload([
-                    'email' => 'userexamplecom'
+                    'email' => 'userexamplecom',
                 ]),
                 generateAuthHeader($this->token)
             );
 
             $response->
                 assertUnprocessable()->
-                assertJsonValidationErrors(["email"]);
+                assertJsonValidationErrors(['email']);
         });
 
         it('rejects an email longer than 255 chars.', function () {
             $response = patchJson(
                 updateAuthUrl(),
                 updateAuthPayload([
-                    'email' => str_repeat('user', 70) . '@example.com'
+                    'email' => str_repeat('user', 70).'@example.com',
                 ]),
                 generateAuthHeader($this->token)
             );
@@ -126,7 +129,7 @@ describe('UpdateAuth', function () {
                 updateAuthUrl(),
                 updateAuthPayload([
                     'password' => '1234567',
-                    'password_confirmation' => '1234567'
+                    'password_confirmation' => '1234567',
                 ]),
                 generateAuthHeader($this->token)
             );
@@ -141,7 +144,7 @@ describe('UpdateAuth', function () {
                 updateAuthUrl(),
                 updateAuthPayload([
                     'password' => 'stringst',
-                    'password_confirmation' => 'stringstX'
+                    'password_confirmation' => 'stringstX',
                 ]),
                 generateAuthHeader($this->token)
             );
@@ -172,13 +175,13 @@ describe('UpdateAuth', function () {
             $response = patchJson(
                 updateAuthUrl(),
                 updateAuthPayload(),
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -191,7 +194,7 @@ describe('UpdateAuth', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });

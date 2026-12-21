@@ -1,23 +1,26 @@
 <?php
 
+use App\Features\Account\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+
 use function Pest\Laravel\postJson;
-use App\Features\Account\Models\User;
 
 uses(RefreshDatabase::class);
 
-function registrationPayload(array $overrides = []) : array {
+function registrationPayload(array $overrides = []): array
+{
     return array_merge([
-        "email" => "user@example.com",
-        "password" => "stringst",
-        "username" => "string",
-        "full_name" => "string",
-        "password_confirmation" => "stringst"
+        'email' => 'user@example.com',
+        'password' => 'stringst',
+        'username' => 'string',
+        'full_name' => 'string',
+        'password_confirmation' => 'stringst',
     ], $overrides);
 }
-function registrationUrl(): string {
+function registrationUrl(): string
+{
     return route('accounts.auth.register');
 }
 
@@ -33,20 +36,20 @@ describe('Register', function () {
             $response->
                 assertCreated()->
                 assertExactJsonStructure([
-                    "message",
-                    "user" => [
-                        "id",
-                        "email",
-                        "email_verified_at",
-                        "last_login_at",
-                        "created_at",
-                        "updated_at",
-                        "deleted_at"
+                    'message',
+                    'user' => [
+                        'id',
+                        'email',
+                        'email_verified_at',
+                        'last_login_at',
+                        'created_at',
+                        'updated_at',
+                        'deleted_at',
                     ],
-                    "token"
+                    'token',
                 ])->
                 assertJson([
-                    'message' => 'User registered successfully. Please verify your email.'
+                    'message' => 'User registered successfully. Please verify your email.',
                 ]);
 
             $this->
@@ -57,7 +60,7 @@ describe('Register', function () {
 
             $this->
                 assertDatabaseHas('personal_access_tokens', [
-                    'tokenable_id' => $response->json('user.id')
+                    'tokenable_id' => $response->json('user.id'),
                 ]);
 
             $user = User::findOrFail($response->json('user.id'));
@@ -83,17 +86,17 @@ describe('Register', function () {
 
         it('rejects an invalid email.', function () {
             $response = postJson(registrationUrl(), registrationPayload([
-                'email' => 'userexamplecom'
+                'email' => 'userexamplecom',
             ]));
 
             $response->
                 assertUnprocessable()->
-                assertJsonValidationErrors(["email"]);
+                assertJsonValidationErrors(['email']);
         });
 
         it('rejects an email longer than 255 chars.', function () {
             $response = postJson(registrationUrl(), registrationPayload([
-                'email' => str_repeat('user', 70) . '@example.com'
+                'email' => str_repeat('user', 70).'@example.com',
             ]));
 
             $response->
@@ -104,7 +107,7 @@ describe('Register', function () {
         it('rejects passwords shorter than 8 chars.', function () {
             $response = postJson(registrationUrl(), registrationPayload([
                 'password' => '1234567',
-                'password_confirmation' => '1234567'
+                'password_confirmation' => '1234567',
             ]));
 
             $response->
@@ -115,7 +118,7 @@ describe('Register', function () {
         it('rejects two mismatched passwords.', function () {
             $response = postJson(registrationUrl(), registrationPayload([
                 'password' => 'stringst',
-                'password_confirmation' => 'stringstX'
+                'password_confirmation' => 'stringstX',
             ]));
 
             $response->
@@ -125,7 +128,7 @@ describe('Register', function () {
 
         it('rejects an username longer than 255 chars.', function () {
             $response = postJson(registrationUrl(), registrationPayload([
-                'username' => str_repeat('string', 50)
+                'username' => str_repeat('string', 50),
             ]));
 
             $response->
@@ -135,7 +138,7 @@ describe('Register', function () {
 
         it('rejects an full name longer than 255 chars.', function () {
             $response = postJson(registrationUrl(), registrationPayload([
-                'full_name' => str_repeat('string', 50)
+                'full_name' => str_repeat('string', 50),
             ]));
 
             $response->
@@ -151,11 +154,11 @@ describe('Register', function () {
 
             $this->
                 assertDatabaseHas('users', [
-                    'email' => 'user@example.com'
+                    'email' => 'user@example.com',
                 ]);
 
             $faultResponse = postJson(registrationUrl(), registrationPayload([
-                'username' => 'stringX'
+                'username' => 'stringX',
             ]));
 
             $faultResponse->
@@ -169,11 +172,11 @@ describe('Register', function () {
 
             $this->
                 assertDatabaseHas('users', [
-                    'username' => 'string'
+                    'username' => 'string',
                 ]);
 
             $faultResponse = postJson(registrationUrl(), registrationPayload([
-                'email' => 'userX@example.com'
+                'email' => 'userX@example.com',
             ]));
 
             $faultResponse->

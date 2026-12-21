@@ -12,6 +12,7 @@ class CategoryController
         $categories = Category::query()
             ->orderBy('name')
             ->get();
+
         return CategoryResource::collection($categories);
-}
+    }
 }

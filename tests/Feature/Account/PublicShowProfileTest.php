@@ -1,12 +1,14 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\getJson;
 use App\Features\Account\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\getJson;
 
 uses(RefreshDatabase::class);
 
-function publicShowProfileUrl(string $username): string {
+function publicShowProfileUrl(string $username): string
+{
     return route('accounts.profile.show.public', ['username' => $username]);
 }
 
@@ -24,10 +26,10 @@ describe('PublicShowProfile', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "username",
-                    "full_name",
-                    "bio",
-                    "avatar",
+                    'username',
+                    'full_name',
+                    'bio',
+                    'avatar',
                 ])->
                 assertJson([
                     'username' => $this->user->username,
@@ -38,7 +40,7 @@ describe('PublicShowProfile', function () {
     describe('Not Found Failure', function () {
 
         it('returns a not found error when an invalid username passed.', function () {
-            $response = getJson(publicShowProfileUrl($this->user->username . 'X'));
+            $response = getJson(publicShowProfileUrl($this->user->username.'X'));
 
             $response->
                 assertNotFound();

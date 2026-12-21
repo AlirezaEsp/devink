@@ -33,10 +33,11 @@ class ArticleFactory extends Factory
     }
 
     // creates published article
-    public function published(): static {
+    public function published(): static
+    {
         return $this->state(fn () => [
             'status' => ArticleStatus::Published,
-            'published_at' => now()
+            'published_at' => now(),
         ]);
-    }   
+    }
 }

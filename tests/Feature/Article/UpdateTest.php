@@ -3,18 +3,21 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\patchJson;
 
 uses(RefreshDatabase::class);
 
-function updateArticlePayload(array $overrides = []) : array {
+function updateArticlePayload(array $overrides = []): array
+{
     return array_merge([
-        "title" => "stringUPDATED",
-        "slug" => "stringUPDATED",
-        "body" => "stringUPDATED"
+        'title' => 'stringUPDATED',
+        'slug' => 'stringUPDATED',
+        'body' => 'stringUPDATED',
     ], $overrides);
 }
-function updateArticleUrl(int $articleId): string {
+function updateArticleUrl(int $articleId): string
+{
     return route('articles.update', ['id' => $articleId]);
 }
 
@@ -31,10 +34,10 @@ beforeEach(function () {
 describe('Update', function () {
 
     describe('Success', function () {
-    
+
         it('Updates an existing article successfully.', function () {
             $payload = updateArticlePayload();
-        
+
             $response = patchJson(
                 updateArticleUrl($this->article->id),
                 $payload,
@@ -59,7 +62,7 @@ describe('Update', function () {
                         'slug' => $payload['slug'],
                     ],
                 ]);
-            
+
             $this->assertDatabaseHas('articles', [
                 'id' => $this->article->id,
                 'title' => $payload['title'],
@@ -75,13 +78,13 @@ describe('Update', function () {
             $response = patchJson(
                 updateArticleUrl($this->article->id),
                 [],
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -91,7 +94,7 @@ describe('Update', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -102,7 +105,7 @@ describe('Update', function () {
             $response = patchJson(
                 updateArticleUrl($this->article->id),
                 updateArticlePayload([
-                    'title' => str_repeat('string', 70)
+                    'title' => str_repeat('string', 70),
                 ]),
                 generateAuthHeader($this->token)
             );
@@ -117,15 +120,15 @@ describe('Update', function () {
 
         it('rejects updating an article with an existing slug.', function () {
             $anotherArticle = $this->user->articles()->create([
-                "title" => "stringANOTHER",
-                "slug" => "stringANOTHER",
-                "body" => "stringANOTHER"
+                'title' => 'stringANOTHER',
+                'slug' => 'stringANOTHER',
+                'body' => 'stringANOTHER',
             ]);
 
             $response = patchJson(
                 updateArticleUrl($this->article->id),
                 updateArticlePayload([
-                    'slug' => 'stringANOTHER'
+                    'slug' => 'stringANOTHER',
                 ]),
                 generateAuthHeader($this->token)
             );
