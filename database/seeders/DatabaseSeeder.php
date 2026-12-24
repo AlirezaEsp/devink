@@ -49,5 +49,7 @@ class DatabaseSeeder extends Seeder
                 ->for($user)
                 ->create();
         }
+
+        $this->call(SiteSettingSeeder::class);
     }
 }

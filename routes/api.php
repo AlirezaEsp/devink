@@ -5,6 +5,8 @@ use App\Features\Article\Controllers\ArticleController;
 use App\Features\Account\Controllers\AuthController;
 use App\Features\Account\Controllers\ProfileController;
 use App\Features\Reaction\Controllers\ReactionController;
+use App\Features\Seo\Controllers\SitemapController;
+use App\Features\Setting\Controllers\SiteSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -64,6 +66,28 @@ Route::prefix('v1')->group(function () {
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('{id}/reaction', [ReactionController::class, 'store'])->name('like');
             Route::delete('{id}/reaction', [ReactionController::class, 'destroy'])->name('unlike');
+        });
+    });
+
+    // SEO routes
+    Route::prefix('seo')->name('seo.')->group(function () {
+        // without auth
+        Route::prefix('sitemap')->name('sitemap.')->group(function () {
+            Route::get('', [SitemapController::class, 'index'])->name('index');
+            Route::get('articles', [SitemapController::class, 'articles'])->name('articles');
+            Route::get('profiles', [SitemapController::class, 'profiles'])->name('profiles');
+        });
+    });
+
+    // Setting routes
+    Route::prefix('settings')->name('settings.')->group(function () {
+        // without auth
+        Route::get('', [SiteSettingController::class, 'index'])->name('index');
+        Route::get('{key}', [SiteSettingController::class, 'show'])->name('show');
+
+        // with auth
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::patch('', [SiteSettingController::class, 'update'])->name('update');
         });
     });
 });
