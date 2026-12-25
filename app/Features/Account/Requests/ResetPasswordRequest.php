@@ -18,7 +18,7 @@ class ResetPasswordRequest extends FormRequest
     public function prepareForValidation(): void
     {
         $this->merge([
-            'email' => strtolower(trim($this->input('email')))
+            'email' => strtolower(trim($this->input('email'))),
         ]);
     }
 
@@ -32,7 +32,7 @@ class ResetPasswordRequest extends FormRequest
         return [
             'token' => [
                 'required',
-                'string'
+                'string',
             ],
             'email' => [
                 'required',

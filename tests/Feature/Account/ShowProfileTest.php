@@ -1,12 +1,14 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\getJson;
 use App\Features\Account\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\getJson;
 
 uses(RefreshDatabase::class);
 
-function showProfileUrl(): string {
+function showProfileUrl(): string
+{
     return route('accounts.profile.show');
 }
 
@@ -26,14 +28,14 @@ describe('ShowProfile', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "id",
-                    "username",
-                    "full_name",
-                    "bio",
-                    "avatar",
-                    "created_at",
-                    "updated_at",
-                    "deleted_at",
+                    'id',
+                    'username',
+                    'full_name',
+                    'bio',
+                    'avatar',
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
                 ])->
                 assertJson([
                     'id' => $this->user->id,
@@ -45,12 +47,12 @@ describe('ShowProfile', function () {
     describe('Authentication Failure', function () {
 
         it('rejects an invalid token.', function () {
-            $response = getJson(showProfileUrl(), generateAuthHeader($this->token . 'X'));
+            $response = getJson(showProfileUrl(), generateAuthHeader($this->token.'X'));
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -60,7 +62,7 @@ describe('ShowProfile', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });

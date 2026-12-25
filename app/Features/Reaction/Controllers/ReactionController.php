@@ -9,16 +9,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ReactionController
-{    
+{
     /**
      * Store
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function store(Request $request, int $id): JsonResponse {
+    public function store(Request $request, int $id): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -35,7 +31,7 @@ class ReactionController
         // return conflict message
         if ($reactionExists) {
             return response()->json([
-                'message' => 'Reaction already exists.'
+                'message' => 'Reaction already exists.',
             ], 409);
         }
 
@@ -46,19 +42,15 @@ class ReactionController
 
         // return successful message
         return response()->json([
-            'message' => 'Reaction added successfully.'
+            'message' => 'Reaction added successfully.',
         ], 201);
     }
-    
+
     /**
      * Destroy
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function destroy(Request $request, int $id): JsonResponse {
+    public function destroy(Request $request, int $id): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -73,9 +65,9 @@ class ReactionController
             ->exists();
 
         // return conflict message
-        if (!$reactionExists) {
+        if (! $reactionExists) {
             return response()->json([
-                'message' => 'Reaction does not exist.'
+                'message' => 'Reaction does not exist.',
             ], 409);
         }
 
@@ -83,10 +75,10 @@ class ReactionController
         $article->reactions()
             ->where('user_id', $user->id)
             ->delete();
-    
+
         // return successful message
         return response()->json([
-            'message' => 'Reaction removed successfully.'
+            'message' => 'Reaction removed successfully.',
         ]);
     }
 }

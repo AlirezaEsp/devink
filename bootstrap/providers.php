@@ -1,7 +1,7 @@
 <?php
 
-use App\Shared\Providers\AppServiceProvider;
 use App\Features\Account\Providers\AccountServiceProvider;
+use App\Shared\Providers\AppServiceProvider;
 
 return [
     AppServiceProvider::class,

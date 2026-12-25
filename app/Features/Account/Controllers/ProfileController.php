@@ -2,21 +2,19 @@
 
 namespace App\Features\Account\Controllers;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use App\Features\Account\Models\User;
+use App\Features\Account\Requests\UpdateProfileRequest;
 use App\Features\Account\Resources\ProfileResource;
 use App\Features\Account\Resources\PublicProfileResource;
-use App\Features\Account\Requests\UpdateProfileRequest;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ProfileController
-{    
+{
     /**
      * PublicShow
      *
-     * @param string $username username route parameter from url
-     *
-     * @return PublicProfileResource
+     * @param  string  $username  username route parameter from url
      */
     public function showPublic(string $username): PublicProfileResource
     {
@@ -29,10 +27,6 @@ class ProfileController
 
     /**
      * Show
-     *
-     * @param Request $request
-     *
-     * @return ProfileResource
      */
     public function show(Request $request): ProfileResource
     {
@@ -42,13 +36,9 @@ class ProfileController
         // return profile resource
         return new ProfileResource($user);
     }
-    
+
     /**
      * Update
-     *
-     * @param UpdateProfileRequest $request
-     *
-     * @return JsonResponse
      */
     public function update(UpdateProfileRequest $request): JsonResponse
     {

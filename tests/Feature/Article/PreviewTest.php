@@ -3,11 +3,13 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\getJson;
 
 uses(RefreshDatabase::class);
 
-function previewArticleUrl(int $articleId): string {
+function previewArticleUrl(int $articleId): string
+{
     return route('articles.preview', ['id' => $articleId]);
 }
 
@@ -24,7 +26,7 @@ beforeEach(function () {
 describe('Preview', function () {
 
     describe('Success', function () {
-    
+
         it('Fetches an article preview successfully.', function () {
             $response = getJson(
                 previewArticleUrl($this->article->id),
@@ -34,19 +36,19 @@ describe('Preview', function () {
             $response
                 ->assertOk()
                 ->assertExactJsonStructure([
-                    "id",
-                    "author",
-                    "title",
-                    "slug",
-                    "body",
-                    "status",
-                    "reactions_count",
-                    "is_reacted",
-                    "created_at",
-                    "updated_at",
-                    "published_at"
+                    'id',
+                    'author',
+                    'title',
+                    'slug',
+                    'body',
+                    'status',
+                    'reactions_count',
+                    'is_reacted',
+                    'created_at',
+                    'updated_at',
+                    'published_at',
                 ])
-                -> assertJson([
+                ->assertJson([
                     'id' => $this->article->id,
                     'title' => $this->article->title,
                     'slug' => $this->article->slug,
@@ -60,13 +62,13 @@ describe('Preview', function () {
         it('rejects an invalid token.', function () {
             $response = getJson(
                 previewArticleUrl($this->article->id),
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -76,7 +78,7 @@ describe('Preview', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });

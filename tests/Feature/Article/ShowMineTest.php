@@ -3,11 +3,13 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\getJson;
 
 uses(RefreshDatabase::class);
 
-function showMineArticleUrl(): string {
+function showMineArticleUrl(): string
+{
     return route('articles.show.mine');
 }
 
@@ -20,7 +22,7 @@ beforeEach(function () {
 describe('ShowMine', function () {
 
     describe('Success', function () {
-    
+
         it('Fetches my articles successfully.', function () {
             Article::factory()
                 ->count(2)
@@ -35,36 +37,36 @@ describe('ShowMine', function () {
             $response
                 ->assertOk()
                 ->assertExactJsonStructure([
-                    "data" => [
-                        "*" => [
-                        "id",
-                        "title",
-                        "slug",
-                        ]
-                    ],
-                    "links" => [
-                        "first",
-                        "last",
-                        "prev",
-                        "next"
-                    ],
-                    "meta" => [
-                        "current_page",
-                        "from",
-                        "last_page",
-                        "links" => [
-                            "*" => [
-                                "url",
-                                "label",
-                                "page",
-                                "active"
-                            ]
+                    'data' => [
+                        '*' => [
+                            'id',
+                            'title',
+                            'slug',
                         ],
-                        "path",
-                        "per_page",
-                        "to",
-                        "total"
-                    ]
+                    ],
+                    'links' => [
+                        'first',
+                        'last',
+                        'prev',
+                        'next',
+                    ],
+                    'meta' => [
+                        'current_page',
+                        'from',
+                        'last_page',
+                        'links' => [
+                            '*' => [
+                                'url',
+                                'label',
+                                'page',
+                                'active',
+                            ],
+                        ],
+                        'path',
+                        'per_page',
+                        'to',
+                        'total',
+                    ],
                 ]);
         });
     });
@@ -72,12 +74,12 @@ describe('ShowMine', function () {
     describe('Authentication Failure', function () {
 
         it('rejects an invalid token.', function () {
-            $response = getJson(showMineArticleUrl(), generateAuthHeader($this->token . 'X'));
+            $response = getJson(showMineArticleUrl(), generateAuthHeader($this->token.'X'));
 
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -87,7 +89,7 @@ describe('ShowMine', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });

@@ -1,12 +1,14 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use function Pest\Laravel\postJson;
 use App\Features\Account\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function logoutUrl(): string {
+function logoutUrl(): string
+{
     return route('accounts.auth.logout');
 }
 
@@ -29,19 +31,19 @@ describe('Logout', function () {
             $response->
                 assertOk()->
                 assertExactJsonStructure([
-                    "message",
-                    "user" => [
-                        "id",
-                        "email",
+                    'message',
+                    'user' => [
+                        'id',
+                        'email',
                     ],
                 ])->
                 assertJson([
-                    'message' => 'User logged out successfully.'
+                    'message' => 'User logged out successfully.',
                 ]);
-            
+
             $this->
                 assertDatabaseMissing('personal_access_tokens', [
-                    'id' => $accessToken->id
+                    'id' => $accessToken->id,
                 ]);
         });
     });
@@ -49,12 +51,12 @@ describe('Logout', function () {
     describe('Authentication Failure', function () {
 
         it('rejects an invalid token.', function () {
-            $response = postJson(logoutUrl(), [], generateAuthHeader($this->token . 'X'));
+            $response = postJson(logoutUrl(), [], generateAuthHeader($this->token.'X'));
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -64,7 +66,7 @@ describe('Logout', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });

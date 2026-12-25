@@ -3,12 +3,14 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\assertSoftDeleted;
 use function Pest\Laravel\deleteJson;
 
 uses(RefreshDatabase::class);
 
-function deleteArticleUrl(int $articleId): string {
+function deleteArticleUrl(int $articleId): string
+{
     return route('articles.destroy', ['id' => $articleId]);
 }
 
@@ -25,7 +27,7 @@ beforeEach(function () {
 describe('Delete', function () {
 
     describe('Success', function () {
-    
+
         it('Deletes an article successfully.', function () {
             $response = deleteJson(
                 deleteArticleUrl($this->article->id),
@@ -36,11 +38,11 @@ describe('Delete', function () {
             $response
                 ->assertOk()
                 ->assertJson([
-                    'message' => 'Article deleted successfully.'
+                    'message' => 'Article deleted successfully.',
                 ]);
-            
+
             assertSoftDeleted('articles', [
-                'id' => $this->article->id
+                'id' => $this->article->id,
             ]);
         });
     });
@@ -51,13 +53,13 @@ describe('Delete', function () {
             $response = deleteJson(
                 deleteArticleUrl($this->article->id),
                 [],
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -67,7 +69,7 @@ describe('Delete', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });

@@ -4,11 +4,13 @@ use App\Features\Account\Models\User;
 use App\Features\Article\Enums\ArticleStatus;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function publishArticleUrl(int $articleId): string {
+function publishArticleUrl(int $articleId): string
+{
     return route('articles.publish', ['id' => $articleId]);
 }
 
@@ -25,7 +27,7 @@ beforeEach(function () {
 describe('Publish', function () {
 
     describe('Success', function () {
-    
+
         it('Publishes an article successfully.', function () {
             $response = postJson(
                 publishArticleUrl($this->article->id),
@@ -46,7 +48,7 @@ describe('Publish', function () {
                 ->assertJson([
                     'message' => 'Article published successfully.',
                 ]);
-            
+
             $this->assertDatabaseHas('articles', [
                 'id' => $this->article->id,
                 'status' => ArticleStatus::Published,
@@ -62,13 +64,13 @@ describe('Publish', function () {
             $response = postJson(
                 publishArticleUrl($this->article->id),
                 [],
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -78,7 +80,7 @@ describe('Publish', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -87,7 +89,7 @@ describe('Publish', function () {
 
         it('rejects publishing a published article.', function () {
             $this->article->forceFill([
-                'status' => ArticleStatus::Published
+                'status' => ArticleStatus::Published,
             ])->save();
 
             $response = postJson(
@@ -99,8 +101,8 @@ describe('Publish', function () {
             $response
                 ->assertConflict()
                 ->assertJson([
-                'message' => 'Article has already been published.',
-            ]);
+                    'message' => 'Article has already been published.',
+                ]);
         });
     });
 

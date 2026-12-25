@@ -4,11 +4,13 @@ use App\Features\Account\Models\User;
 use App\Features\Article\Enums\ArticleStatus;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\getJson;
 
 uses(RefreshDatabase::class);
 
-function showArticleUrl(string $authorUsername, string $articleSlug): string {
+function showArticleUrl(string $authorUsername, string $articleSlug): string
+{
     return route('articles.show', ['username' => $authorUsername, 'slug' => $articleSlug]);
 }
 
@@ -24,7 +26,7 @@ beforeEach(function () {
 describe('Show', function () {
 
     describe('Success', function () {
-    
+
         it('shows a published article successfully.', function () {
             $response = getJson(
                 showArticleUrl(
@@ -36,17 +38,17 @@ describe('Show', function () {
             $response
                 ->assertOk()
                 ->assertExactJsonStructure([
-                    "id",
-                    "author",
-                    "title",
-                    "slug",
-                    "body",
-                    "status",
-                    "reactions_count",
-                    "is_reacted",
-                    "created_at",
-                    "updated_at",
-                    "published_at"
+                    'id',
+                    'author',
+                    'title',
+                    'slug',
+                    'body',
+                    'status',
+                    'reactions_count',
+                    'is_reacted',
+                    'created_at',
+                    'updated_at',
+                    'published_at',
                 ])
                 ->assertJson([
                     'id' => $this->article->id,
@@ -54,7 +56,7 @@ describe('Show', function () {
                     'slug' => $this->article->slug,
                     'body' => $this->article->body,
                     'status' => ArticleStatus::Published->value,
-                    'published_at' => $this->article->published_at->toISOString()
+                    'published_at' => $this->article->published_at->toISOString(),
                 ]);
         });
 
@@ -75,7 +77,7 @@ describe('Show', function () {
                 ->assertJson([
                     'id' => $anotherArticle->id,
                     'title' => $anotherArticle->title,
-                    'author' => $anotherUser->username
+                    'author' => $anotherUser->username,
                 ]);
         });
     });
@@ -114,7 +116,7 @@ describe('Show', function () {
         it('rejects showing a drafted article.', function () {
             $this->article->forceFill([
                 'status' => ArticleStatus::Draft,
-                'published_at' => null
+                'published_at' => null,
             ])->save();
 
             $response = getJson(

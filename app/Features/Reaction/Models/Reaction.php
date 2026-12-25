@@ -27,11 +27,13 @@ class Reaction extends Model
         ];
     }
 
-    public function user(): BelongsTo {
+    public function user(): BelongsTo
+    {
         return $this->belongsTo(User::class);
     }
 
-    public function article(): BelongsTo {
+    public function article(): BelongsTo
+    {
         return $this->belongsTo(Article::class);
     }
 }

@@ -2,15 +2,15 @@
 
 namespace App\Features\Account\Resources;
 
+use App\Features\Account\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use App\Features\Account\Models\User;
 
 /**
  * ProfileResource
- * 
+ *
  * Profile model serialization
- * 
+ *
  * @mixin User
  */
 class ProfileResource extends JsonResource
