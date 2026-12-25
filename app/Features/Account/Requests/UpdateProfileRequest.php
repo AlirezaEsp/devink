@@ -16,7 +16,8 @@ class UpdateProfileRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation() : void {
+    protected function prepareForValidation(): void
+    {
         $this->merge([
             'username' => strtolower(trim($this->input('username'))),
         ]);
@@ -41,16 +42,16 @@ class UpdateProfileRequest extends FormRequest
             'full_name' => [
                 'sometimes',
                 'string',
-                'max:255'
+                'max:255',
             ],
             'bio' => [
                 'nullable',
-                'string'
+                'string',
             ],
             'avatar' => [
                 'nullable',
-                'string'
-            ]
+                'string',
+            ],
         ];
     }
 }

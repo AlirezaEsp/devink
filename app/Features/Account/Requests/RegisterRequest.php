@@ -7,7 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * RegisterRequest
- * 
+ *
  * Performs register form request tasks
  */
 class RegisterRequest extends FormRequest
@@ -20,7 +20,8 @@ class RegisterRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation() : void {
+    protected function prepareForValidation(): void
+    {
         $this->merge([
             'username' => strtolower(trim($this->input('username'))),
             'email' => strtolower(trim($this->input('email'))),
@@ -40,25 +41,25 @@ class RegisterRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                'unique:users,email'
+                'unique:users,email',
             ],
             'password' => [
                 'required',
                 'string',
                 'min:8',
-                'confirmed'
+                'confirmed',
             ],
             'username' => [
                 'required',
                 'string',
                 'max:255',
-                'unique:users,username'
+                'unique:users,username',
             ],
             'full_name' => [
                 'required',
                 'string',
-                'max:255'
-            ]
+                'max:255',
+            ],
         ];
     }
 }

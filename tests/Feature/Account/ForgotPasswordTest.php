@@ -1,19 +1,22 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Notification;
-use function Pest\Laravel\postJson;
 use App\Features\Account\Models\User;
 use App\Features\Account\Notifications\PasswordResetNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+
+use function Pest\Laravel\postJson;
 
 uses(RefreshDatabase::class);
 
-function forgotPasswordPayload(array $overrides = []) : array {
+function forgotPasswordPayload(array $overrides = []): array
+{
     return array_merge([
-        "email" => "user@example.com",
+        'email' => 'user@example.com',
     ], $overrides);
 }
-function forgotPasswordUrl(): string {
+function forgotPasswordUrl(): string
+{
     return route('accounts.auth.forgot-password');
 }
 
@@ -34,20 +37,20 @@ describe('ForgotPassword', function () {
             $response->
                 assertOk()->
                 assertJson([
-                    'message' => 'We have emailed your password reset link.'
+                    'message' => 'We have emailed your password reset link.',
                 ]);
-            
+
             $this->
                 assertDatabaseHas('password_reset_tokens', [
-                    'email' => forgotPasswordPayload()['email']
+                    'email' => forgotPasswordPayload()['email'],
                 ]);
-            
+
             // check if notification sended
             Notification::assertSentTo(
                 $this->user,
                 PasswordResetNotification::class,
                 function (PasswordResetNotification $notification) {
-                    return !empty($notification->getToken());
+                    return ! empty($notification->getToken());
                 }
             );
         });
@@ -57,17 +60,17 @@ describe('ForgotPassword', function () {
 
         it('rejects an invalid email.', function () {
             $response = postJson(forgotPasswordUrl(), forgotPasswordPayload([
-                'email' => 'userexamplecom'
+                'email' => 'userexamplecom',
             ]));
 
             $response->
                 assertUnprocessable()->
-                assertJsonValidationErrors(["email"]);
+                assertJsonValidationErrors(['email']);
         });
 
         it('rejects an email longer than 255 chars.', function () {
             $response = postJson(forgotPasswordUrl(), forgotPasswordPayload([
-                'email' => str_repeat('user', 70) . '@example.com'
+                'email' => str_repeat('user', 70).'@example.com',
             ]));
 
             $response->
@@ -83,7 +86,7 @@ describe('ForgotPassword', function () {
             $response->
                 assertUnprocessable()->
                 assertJson([
-                    'message' => 'The request is not valid.'
+                    'message' => 'The request is not valid.',
                 ]);
         });
     });

@@ -44,8 +44,9 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function generateAuthHeader(string $token): array {
+function generateAuthHeader(string $token): array
+{
     return [
-        'Authorization' => 'Bearer ' . $token
+        'Authorization' => 'Bearer '.$token,
     ];
 }

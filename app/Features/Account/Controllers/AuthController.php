@@ -2,6 +2,14 @@
 
 namespace App\Features\Account\Controllers;
 
+use App\Features\Account\Models\User;
+use App\Features\Account\Requests\ForgotPasswordRequest;
+use App\Features\Account\Requests\LoginRequest;
+use App\Features\Account\Requests\RegisterRequest;
+use App\Features\Account\Requests\ResetPasswordRequest;
+use App\Features\Account\Requests\UpdateUserRequest;
+use App\Features\Account\Resources\UserDetailedResource;
+use App\Features\Account\Resources\UserResource;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Events\Registered;
@@ -10,28 +18,16 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use App\Features\Account\Models\User;
-use App\Features\Account\Resources\UserDetailedResource;
-use App\Features\Account\Resources\UserResource;
-use App\Features\Account\Requests\RegisterRequest;
-use App\Features\Account\Requests\LoginRequest;
-use App\Features\Account\Requests\UpdateUserRequest;
-use App\Features\Account\Requests\ForgotPasswordRequest;
-use App\Features\Account\Requests\ResetPasswordRequest;
 
 /**
  * AuthController
- * 
+ *
  * Controlls Authentiction flows
  */
 class AuthController
 {
     /**
      * Register
-     * 
-     * @param RegisterRequest $request
-     *
-     * @return JsonResponse
      */
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -44,6 +40,9 @@ class AuthController
         // create new user in db
         $registeredUser = User::create($registerData);
 
+        // assign default role to new user
+        $registeredUser->assignRole('user');
+
         // trigger Registered event for verification notification
         event(new Registered($registeredUser));
 
@@ -52,24 +51,22 @@ class AuthController
 
         // update last user login datatime
         $registeredUser->forceFill([
-            'last_login_at' => now()
+            'last_login_at' => now(),
         ])->save();
 
         // return successful message along the registered user information
         return response()->json([
             'message' => 'User registered successfully. Please verify your email.',
             'user' => new UserDetailedResource($registeredUser),
-            'token' => $token
+            'token' => $token,
         ], 201);
     }
 
     /**
      * VerifyEmail
      *
-     * @param int $id user id from path parameter
-     * @param string $hash user email hash from path parameter
-     *
-     * @return JsonResponse
+     * @param  int  $id  user id from path parameter
+     * @param  string  $hash  user email hash from path parameter
      */
     #[QueryParameter(
         'expires',
@@ -82,20 +79,21 @@ class AuthController
         description: 'The signature of the verification URL.',
         type: 'string',
         required: true,
-    )]    
-    public function verify(int $id, string $hash): JsonResponse {
+    )]
+    public function verify(int $id, string $hash): JsonResponse
+    {
         // find user
         $user = User::findOrFail($id);
 
         // check whether user email already verified or not
         if ($user->hasVerifiedEmail()) {
             return response()->json([
-                'message' => 'The email has already been verified.'
+                'message' => 'The email has already been verified.',
             ], 409);
         }
 
         // check user email with hash version
-        if (!hash_equals(sha1($user->getEmailForVerification()), $hash)) {
+        if (! hash_equals(sha1($user->getEmailForVerification()), $hash)) {
             // --- here needs a refactor to have an specialized exception
             throw new HttpException(
                 403,
@@ -108,16 +106,12 @@ class AuthController
 
         // return successful message
         return response()->json([
-            'message' => 'Email verified successfully.'
+            'message' => 'Email verified successfully.',
         ]);
     }
 
     /**
      * Login
-     *
-     * @param LoginRequest $request
-     *
-     * @return JsonResponse
      */
     public function login(LoginRequest $request): JsonResponse
     {
@@ -128,7 +122,7 @@ class AuthController
         $user = User::query()->where('email', $credentials['email'])->first();
 
         // check for password
-        if (!$user || !Hash::check($credentials['password'], $user->password)) {
+        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
             throw new AuthenticationException(
                 'The provided credentials are not valid.'
             );
@@ -139,23 +133,19 @@ class AuthController
 
         // update last user login datatime
         $user->forceFill([
-            'last_login_at' => now()
+            'last_login_at' => now(),
         ])->save();
 
         // return successful message along the logged in user info and access token
         return response()->json([
             'message' => 'User logged in successfully.',
             'user' => new UserResource($user),
-            'token' => $token
+            'token' => $token,
         ]);
     }
 
     /**
      * ForgotPassword
-     *
-     * @param ForgotPasswordRequest $request
-     *
-     * @return JsonResponse
      */
     public function forgotPassword(ForgotPasswordRequest $request): JsonResponse
     {
@@ -165,22 +155,18 @@ class AuthController
         // check the operation result whether it fails
         if ($result !== Password::RESET_LINK_SENT) {
             return response()->json([
-                'message' => 'The request is not valid.'
+                'message' => 'The request is not valid.',
             ], 422);
         }
 
         // return successful message
         return response()->json([
-            'message' => __($result)
+            'message' => __($result),
         ]);
     }
 
     /**
      * ResetPassword
-     *
-     * @param ResetPasswordRequest $request
-     *
-     * @return JsonResponse
      */
     public function resetPassword(ResetPasswordRequest $request): JsonResponse
     {
@@ -194,7 +180,7 @@ class AuthController
         $result = Password::reset(
             $credentials,
             // closure
-            function ($resetUser, string $password) use (&$user) : void {
+            function ($resetUser, string $password) use (&$user): void {
                 // replace user's password
                 $resetUser->forceFill([
                     'password' => Hash::make($password),
@@ -211,25 +197,22 @@ class AuthController
         // return unprocessable error if process failed
         if ($result !== Password::PASSWORD_RESET) {
             return response()->json([
-                'message' => "The credentials are not valid.",
+                'message' => 'The credentials are not valid.',
             ], 422);
         }
 
         // return successful message along the user info
         return response()->json([
             'message' => __($result),
-            'user' => new UserResource($user)
+            'user' => new UserResource($user),
         ]);
     }
 
     /**
      * ResendVerification
-     *
-     * @param Request $request
-     *
-     * @return JsonResponse
      */
-    public function resend(Request $request): JsonResponse {
+    public function resend(Request $request): JsonResponse
+    {
         // get user
         $user = $request->user();
 
@@ -247,16 +230,12 @@ class AuthController
 
         // return successful message
         return response()->json([
-            'message' => 'Verification email sent.'
+            'message' => 'Verification email sent.',
         ]);
     }
 
     /**
      * Logout
-     *
-     * @param Request $request
-     *
-     * @return JsonResponse
      */
     public function logout(Request $request): JsonResponse
     {
@@ -269,16 +248,12 @@ class AuthController
         // return successful message along the user info
         return response()->json([
             'message' => 'User logged out successfully.',
-            'user' => new UserResource($user)
+            'user' => new UserResource($user),
         ]);
     }
 
     /**
      * Show
-     *
-     * @param Request $request
-     *
-     * @return UserDetailedResource
      */
     public function show(Request $request): UserDetailedResource
     {
@@ -288,10 +263,6 @@ class AuthController
 
     /**
      * Update
-     *
-     * @param UpdateUserRequest $request
-     *
-     * @return JsonResponse
      */
     public function update(UpdateUserRequest $request): JsonResponse
     {
@@ -331,7 +302,7 @@ class AuthController
             'message' => 'User information updated successfully.',
             'user' => new UserDetailedResource($user),
             'email_verification_required' => boolval($emailChanged),
-            'relogin_required' => $passwordChanged
+            'relogin_required' => $passwordChanged,
         ]);
     }
 }

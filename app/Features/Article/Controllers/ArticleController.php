@@ -12,101 +12,87 @@ use App\Features\Article\Resources\ArticleResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class ArticleController
-{    
+{
     /**
      * Store
-     *
-     * @param StoreArticleRequest $request 
-     *
-     * @return JsonResponse
      */
-    public function store(StoreArticleRequest $request): JsonResponse {
-        // get new article data
+    public function store(StoreArticleRequest $request): JsonResponse
+    {
+        // Get new article data
         $articleData = $request->validated();
 
         $tagIds = $articleData['tags'] ?? [];
         unset($articleData['tags']);
-        // create new article in db
+
+        // Create new article in db
         $newArticle = $request->user()->articles()->create($articleData);
+
         $newArticle->tags()->sync($tagIds);
         $newArticle->load('category');
 
-        // return successful message with new stored article resource
+        // Return successful message with new stored article resource
         return response()->json([
             'message' => 'Article created successfully.',
             'article' => new ArticleResource($newArticle),
         ], 201);
     }
-    
+
     /**
      * ShowMine
-     *
-     * @param Request $request 
-     *
-     * @return AnonymousResourceCollection
      */
-    public function showMine(Request $request): AnonymousResourceCollection {
-        // get authenticated user articles from db
+    public function showMine(Request $request): AnonymousResourceCollection
+    {
+        // Get authenticated user articles from db
         $articles = Article::query()
             ->with('category')
             ->where('user_id', $request->user()->id)
             ->latest()
             ->paginate(3);
 
-        // return user articles collection
+        // Return user articles collection
         return ArticleResource::collection($articles);
     }
 
     /**
      * Preview
-     *
-     * @param Request $request 
-     * @param int $id 
-     *
-     * @return ArticleDetailedResource
      */
-    public function preview(Request $request, int $id): ArticleDetailedResource {
-        // get authenticated user id from request
+    public function preview(Request $request, int $id): ArticleDetailedResource
+    {
+        // Get authenticated user id
         $userId = $request->user()->id;
 
-        // find user desired article from db
+        // Find article from db
         $article = Article::query()
             ->with('category')
             ->withCount('reactions')
             ->withExists([
-                'reactions as is_reacted' => fn ($query) =>
-                    $query->where('user_id', $userId),
+                'reactions as is_reacted' => fn ($query) => $query->where('user_id', $userId),
             ])
-            ->where('user_id', $userId)
-            ->where('id', $id)
-            ->firstOrFail();
-        
-        // return founded article resource
+            ->findOrFail($id);
+
+        // Check whether user can view this article
+        Gate::authorize('view', $article);
+
         return new ArticleDetailedResource($article);
     }
 
     /**
      * Update
-     *
-     * @param UpdateArticleRequest $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function update(UpdateArticleRequest $request, int $id): JsonResponse {
-        // get user
-        $user = $request->user();
+    public function update(UpdateArticleRequest $request, int $id): JsonResponse
+    {
+        // Find article from db
+        $article = Article::findOrFail($id);
 
-        // fetch article from db
-        $article = Article::query()
-            ->where('user_id', $user->id)
-            ->where('id', $id)
-            ->firstOrFail();
+        // Check whether user can update this article
+        Gate::authorize('update', $article);
 
-        // get article data to be replaced
+        // Get article data to be updated
         $updateData = $request->validated();
+
         if (array_key_exists('tags', $updateData)) {
             $tagIds = $updateData['tags'];
             unset($updateData['tags']);
@@ -114,152 +100,124 @@ class ArticleController
             $article->tags()->sync($tagIds);
         }
 
-        // update article
+        // Update article
         $article->update($updateData);
         $article->load('category');
-        // return successful message with updated article resource
+
         return response()->json([
             'message' => 'Article updated successfully.',
-            'article' => new ArticleResource($article)
+            'article' => new ArticleResource($article),
         ]);
     }
 
     /**
      * Delete
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function destroy(Request $request, int $id): JsonResponse {
-        // get user
-        $user = $request->user();
+    public function destroy(int $id): JsonResponse
+    {
+        // Find article from db
+        $article = Article::findOrFail($id);
 
-        // fetch article from db
-        $article = Article::query()
-            ->where('user_id', $user->id)
-            ->where('id', $id)
-            ->firstOrFail();
+        // Check whether user can delete this article
+        Gate::authorize('delete', $article);
 
-        // delete article
+        // Delete article
         $article->delete();
 
-        // return successful message
         return response()->json([
-            'message' => 'Article deleted successfully.'
+            'message' => 'Article deleted successfully.',
         ]);
     }
 
     /**
      * Publish
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function publish(Request $request, int $id): JsonResponse {
-        // get user
-        $user = $request->user();
-
-        // fetch article from db
+    public function publish(int $id): JsonResponse
+    {
+        // Find article from db
         $article = Article::query()
             ->with('category')
-            ->where('user_id', $user->id)
-            ->where('id', $id)
-            ->firstOrFail();
-        
-        // prevent from publishing an already published article
+            ->findOrFail($id);
+
+        // Check whether user can publish this article
+        Gate::authorize('publish', $article);
+
+        // Prevent publishing an already published article
         if ($article->status === ArticleStatus::Published) {
             return response()->json([
-                'message' => 'Article has already been published.'
+                'message' => 'Article has already been published.',
             ], 409);
         }
-        
-        // update status and published fields in article
+
+        // Update status and published fields
         $article->forceFill([
-        'status' => ArticleStatus::Published,
-        'published_at' => now()
+            'status' => ArticleStatus::Published,
+            'published_at' => now(),
         ])->save();
 
-        // return successful message with article resource
         return response()->json([
             'message' => 'Article published successfully.',
-            'article' => new ArticleResource($article)
+            'article' => new ArticleResource($article),
         ]);
     }
 
-        /**
+    /**
      * Unpublish
-     *
-     * @param Request $request
-     * @param int $id
-     *
-     * @return JsonResponse
      */
-    public function unpublish(Request $request, int $id): JsonResponse {
-        // get user
-        $user = $request->user();
-
-        // fetch article from db
+    public function unpublish(int $id): JsonResponse
+    {
+        // Find article from db
         $article = Article::query()
             ->with('category')
-            ->where('user_id', $user->id)
-            ->where('id', $id)
-            ->firstOrFail();
-        
-        // prevent from unpublishing an already drafted article
+            ->findOrFail($id);
+
+        // Check whether user can unpublish this article
+        Gate::authorize('unpublish', $article);
+
+        // Prevent unpublishing an already drafted article
         if ($article->status === ArticleStatus::Draft) {
             return response()->json([
-                'message' => 'Article is already a draft.'
+                'message' => 'Article is already a draft.',
             ], 409);
         }
-        
-        // update status and published_at fields in article
+
+        // Update status and published_at fields
         $article->forceFill([
-        'status' => ArticleStatus::Draft,
-        'published_at' => null
+            'status' => ArticleStatus::Draft,
+            'published_at' => null,
         ])->save();
 
-        // return successful message with article resource
         return response()->json([
-            'message' => 'Article unpublished successfully. now it is a draft.',
-            'article' => new ArticleResource($article)
+            'message' => 'Article unpublished successfully. Now it is a draft.',
+            'article' => new ArticleResource($article),
         ]);
     }
 
     /**
      * Show
-     *
-     * @param string $username
-     * @param string $slug
-     *
-     * @return ArticleDetailedResource
      */
-    public function show(string $username, string $slug): ArticleDetailedResource {
-        // find author
+    public function show(string $username, string $slug): ArticleDetailedResource
+    {
+        // Find author
         $author = User::query()
             ->where('username', $username)
             ->firstOrFail();
-        
-        // get authenticated user id (nullable)
+
+        // Get authenticated user id (nullable)
         $userId = auth()->id();
-        
-        // fetch article from db
+
+        // Fetch article from db
         $article = Article::query()
             ->with('category')
             ->withCount('reactions')
             ->withExists([
-                'reactions as is_reacted' => fn ($query) =>
-                    $query->where('user_id', $userId),
+                'reactions as is_reacted' => fn ($query) => $query->where('user_id', $userId),
             ])
             ->where('user_id', $author->id)
             ->where('slug', $slug)
             ->where('status', ArticleStatus::Published)
             ->firstOrFail();
-        
-        // return founded article resource
+
         return new ArticleDetailedResource($article);
     }
 }

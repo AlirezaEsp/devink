@@ -2,10 +2,10 @@
 
 namespace App\Features\Account\Providers;
 
-use Illuminate\Support\ServiceProvider;
+use App\Features\Account\Models\User;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\URL;
-use App\Features\Account\Models\User;
+use Illuminate\Support\ServiceProvider;
 
 class AccountServiceProvider extends ServiceProvider
 {
@@ -33,8 +33,8 @@ class AccountServiceProvider extends ServiceProvider
             );
 
             return config('app.frontend_url')
-            . '/email/verify?url='
-            . urlencode($verificationUrl);
+            .'/email/verify?url='
+            .urlencode($verificationUrl);
         });
     }
 }

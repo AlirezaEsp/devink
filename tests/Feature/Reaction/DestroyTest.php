@@ -3,11 +3,13 @@
 use App\Features\Account\Models\User;
 use App\Features\Article\Models\Article;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+
 use function Pest\Laravel\deleteJson;
 
 uses(RefreshDatabase::class);
 
-function destroyReactionUrl(int $articleId): string {
+function destroyReactionUrl(int $articleId): string
+{
     return route('articles.unlike', ['id' => $articleId]);
 }
 
@@ -19,14 +21,14 @@ beforeEach(function () {
     $this->article = Article::factory()->published()->create();
 
     $this->user->reactions()->create([
-        'article_id' => $this->article->id
+        'article_id' => $this->article->id,
     ]);
 });
 
 describe('Destroy', function () {
 
     describe('Success', function () {
-    
+
         it('removes an existing reaction for an article successfully.', function () {
             $response = deleteJson(
                 destroyReactionUrl($this->article->id),
@@ -39,10 +41,10 @@ describe('Destroy', function () {
                 ->assertJson([
                     'message' => 'Reaction removed successfully.',
                 ]);
-            
+
             $this->assertDatabaseMissing('reactions', [
                 'user_id' => $this->user->id,
-                'article_id' => $this->article->id
+                'article_id' => $this->article->id,
             ]);
         });
 
@@ -51,7 +53,7 @@ describe('Destroy', function () {
             $anotherToken = $anotherUser->createToken('api')->plainTextToken;
 
             $anotherUser->reactions()->create([
-                'article_id' => $this->article->id
+                'article_id' => $this->article->id,
             ]);
 
             $response = deleteJson(
@@ -80,7 +82,7 @@ describe('Destroy', function () {
             $response = deleteJson(
                 destroyReactionUrl($this->article->id),
                 [],
-                generateAuthHeader($this->token . 'X')
+                generateAuthHeader($this->token.'X')
             );
 
             $response
@@ -96,7 +98,7 @@ describe('Destroy', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -134,7 +136,7 @@ describe('Destroy', function () {
             $article = Article::factory()->create();
 
             $this->user->reactions()->create([
-                'article_id' => $article->id
+                'article_id' => $article->id,
             ]);
 
             $response = deleteJson(

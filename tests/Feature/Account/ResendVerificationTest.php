@@ -1,14 +1,16 @@
 <?php
 
+use App\Features\Account\Models\User;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Auth\Notifications\VerifyEmail;
+
 use function Pest\Laravel\postJson;
-use App\Features\Account\Models\User;
 
 uses(RefreshDatabase::class);
 
-function resendUrl(): string {
+function resendUrl(): string
+{
     return route('accounts.auth.verification.resend');
 }
 
@@ -28,7 +30,7 @@ describe('ResendVerification', function () {
             postJson(resendUrl(), [], generateAuthHeader($this->token))->
                 assertOk()->
                 assertJson([
-                    'message' => 'Verification email sent.'
+                    'message' => 'Verification email sent.',
                 ]);
 
             Notification::assertSentTo(
@@ -41,12 +43,12 @@ describe('ResendVerification', function () {
     describe('Authentication Failure', function () {
 
         it('rejects an invalid token.', function () {
-            $response = postJson(resendUrl(), [], generateAuthHeader($this->token . 'X'));
+            $response = postJson(resendUrl(), [], generateAuthHeader($this->token.'X'));
 
             $response->
                 assertUnauthorized()->
                 assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
 
@@ -56,7 +58,7 @@ describe('ResendVerification', function () {
             $response
                 ->assertUnauthorized()
                 ->assertJson([
-                    'message' => 'Unauthenticated.'
+                    'message' => 'Unauthenticated.',
                 ]);
         });
     });
@@ -64,13 +66,13 @@ describe('ResendVerification', function () {
     describe('Already Verified', function () {
         it('rejects a request via conflict error when the user is already verified.', function () {
             $this->user->forceFill([
-                'email_verified_at' => now()
+                'email_verified_at' => now(),
             ])->save();
 
             postJson(resendUrl(), [], generateAuthHeader($this->token))->
                 assertConflict()->
                 assertJson([
-                    'message' => 'The email has already been verified.'
+                    'message' => 'The email has already been verified.',
                 ]);
         });
     });

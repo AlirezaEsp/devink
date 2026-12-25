@@ -6,7 +6,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-
 class UpdateUserRequest extends FormRequest
 {
     /**
@@ -17,7 +16,8 @@ class UpdateUserRequest extends FormRequest
         return true;
     }
 
-    protected function prepareForValidation() : void {
+    protected function prepareForValidation(): void
+    {
         $this->merge([
             'email' => strtolower(trim($this->input('email'))),
         ]);
@@ -38,13 +38,13 @@ class UpdateUserRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')->ignore($userId)
+                Rule::unique('users', 'email')->ignore($userId),
             ],
             'password' => [
                 'sometimes',
                 'string',
                 'min:8',
-                'confirmed'
+                'confirmed',
             ],
         ];
     }
